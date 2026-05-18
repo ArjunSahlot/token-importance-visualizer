@@ -77,9 +77,9 @@
             <p id="workspaceSummary">Ready</p>
           </div>
           <div class="legend" aria-hidden="true">
-            <span>low</span>
-            <div class="legend-bar"></div>
-            <span>high</span>
+            <span>dim</span>
+            <motion.div class="legend-bar"></div>
+            <span>bright</span>
           </div>
         </header>
 
@@ -88,6 +88,26 @@
         </div>
       </section>
     </main>
+
+    <dialog id="contextModal" class="context-modal" aria-labelledby="contextModalTitle">
+      <form method="dialog" class="context-modal-panel">
+        <header class="context-modal-header">
+          <div class="context-modal-heading">
+            <h2 id="contextModalTitle">Context preview</h2>
+            <p id="contextModalSubtitle">Scrub importance to see what context would remain</p>
+          </div>
+          <button type="submit" class="icon-button context-modal-close" aria-label="Close context preview">
+            x
+          </button>
+        </header>
+        <label class="field context-modal-field">
+          <span>Importance threshold</span>
+          <input id="contextThreshold" type="range" min="0" max="1" step="0.01" value="0" />
+        </label>
+        <p id="contextThresholdStats" class="context-modal-stats">0.00 · all tokens</p>
+        <div id="contextPreviewText" class="context-preview-text" aria-live="polite"></div>
+      </form>
+    </dialog>
 
     <script src="./app.js"></script>
   </body>

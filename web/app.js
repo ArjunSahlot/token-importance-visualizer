@@ -5,6 +5,8 @@ const state = {
   runs: [],
   normalization: "per-run",
   intensity: 1,
+  contextModalRunId: null,
+  contextThreshold: 0,
 };
 
 const elements = {
@@ -24,6 +26,12 @@ const elements = {
   runStats: document.querySelector("#runStats"),
   tokenStats: document.querySelector("#tokenStats"),
   workspaceSummary: document.querySelector("#workspaceSummary"),
+  contextModal: document.querySelector("#contextModal"),
+  contextModalTitle: document.querySelector("#contextModalTitle"),
+  contextModalSubtitle: document.querySelector("#contextModalSubtitle"),
+  contextThreshold: document.querySelector("#contextThreshold"),
+  contextThresholdStats: document.querySelector("#contextThresholdStats"),
+  contextPreviewText: document.querySelector("#contextPreviewText"),
 };
 
 function escapeHtml(value) {
@@ -310,10 +318,59 @@ function buildSparkline(scores) {
 }
 
 function renderToken(token, score, hue) {
-  const alpha = (0.04 + score * 0.36) * state.intensity;
-  const underline = 1 + score * 4 * state.intensity;
-  const label = `#${token.index} id ${token.id} · ${score.toFixed(3)}`;
-  return `<span class="token-fragment kind-${escapeHtml(token.kind)}" data-score="${score < 0.08 ? "low" : "active"}" title="${escapeHtml(label)}" style="--score:${score.toFixed(4)}; --hue:${hue}; --alpha:${alpha.toFixed(4)}; --underline:${underline.toFixed(2)}px">${escapeHtml(token.text)}</span>`;
+  const weight = clamp(score * state.intensity);
+  const tooltip = `Importance ${weight.toFixed(3)} · #${token.index}`;
+  return `<span class="token-fragment kind-${escapeHtml(token.kind)}" data-importance="${weight.toFixed(3)}" aria-label="${escapeHtml(tooltip)}" style="--score:${weight.toFixed(4)}; --hue:${hue}">${escapeHtml(token.text)}</span>`;
+}
+
+function getRunById(runId) {
+  return getAlignedRuns().find((run) => run.id === runId) || null;
+}
+
+function buildContextPreview(run, threshold) {
+  if (!run) {
+    return { text: "", kept: 0, total: state.trace.tokens.length };
+  }
+  const keptTokens = [];
+  for (const token of state.trace.tokens) {
+    const score = run.aligned[token.index] ?? 0;
+    if (score >= threshold) keptTokens.push(token.text);
+  }
+  return {
+    text: keptTokens.join(""),
+    kept: keptTokens.length,
+    total: state.trace.tokens.length,
+  };
+}
+
+function renderContextModal() {
+  const run = getRunById(state.contextModalRunId);
+  const threshold = state.contextThreshold;
+  const preview = buildContextPreview(run, threshold);
+  const keptLabel = preview.total
+    ? `${preview.kept}/${preview.total} tokens · ${Math.round((preview.kept / preview.total) * 100)}%`
+    : "0 tokens";
+  elements.contextThreshold.value = String(threshold);
+  elements.contextThresholdStats.textContent = `${threshold.toFixed(2)} · ${keptLabel}`;
+  elements.contextPreviewText.textContent = preview.text;
+  elements.contextPreviewText.style.minHeight = preview.kept
+    ? `${Math.max(140, Math.min(420, 96 + preview.kept * 1.4))}px`
+    : "140px";
+  if (run) {
+    elements.contextModalTitle.textContent = "Context preview";
+    elements.contextModalSubtitle.textContent = `${run.label} · ${run.algorithm || "uploaded"}`;
+  }
+}
+
+function openContextModal(runId) {
+  const run = getRunById(runId);
+  if (!run) return;
+  state.contextModalRunId = runId;
+  state.contextThreshold = 0;
+  renderContextModal();
+  if (typeof elements.contextModal.showModal === "function") {
+    elements.contextModal.showModal();
+  }
 }
 
 function renderMessage(message, run) {
@@ -341,7 +398,17 @@ function renderComparison() {
       <header class="run-header">
         <div class="run-title-row">
           <h3>${escapeHtml(run.label)}</h3>
-          <span class="coverage">${Math.min(run.scores.length, state.trace.tokens.length)}/${state.trace.tokens.length}</span>
+          <div class="run-header-actions">
+            <button
+              type="button"
+              class="context-preview-button"
+              data-open-context="${run.id}"
+              aria-label="Open context preview for ${escapeHtml(run.label)}"
+            >
+              Context
+            </button>
+            <span class="coverage">${Math.min(run.scores.length, state.trace.tokens.length)}/${state.trace.tokens.length}</span>
+          </div>
         </div>
         <div class="run-meta">${escapeHtml(run.algorithm || "uploaded")} · ${escapeHtml(state.normalization)}</div>
         <div class="sparkline" aria-hidden="true">${buildSparkline(run.aligned)}</div>
@@ -469,6 +536,22 @@ elements.clearRunsButton.addEventListener("click", () => {
 elements.normalizationMode.addEventListener("change", () => {
   state.normalization = elements.normalizationMode.value;
   render();
+  if (state.contextModalRunId && elements.contextModal.open) renderContextModal();
+});
+
+elements.comparisonGrid.addEventListener("click", (event) => {
+  const runId = event.target.dataset.openContext;
+  if (!runId) return;
+  openContextModal(runId);
+});
+
+elements.contextThreshold.addEventListener("input", () => {
+  state.contextThreshold = Number(elements.contextThreshold.value);
+  renderContextModal();
+});
+
+elements.contextModal.addEventListener("close", () => {
+  state.contextModalRunId = null;
 });
 
 elements.intensityRange.addEventListener("input", () => {

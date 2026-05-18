@@ -343,8 +343,8 @@ input[type="range"] {
 .legend-bar {
   height: 10px;
   border-radius: 5px;
-  background: linear-gradient(90deg, rgba(92, 168, 255, 0.2), #33d9b2, #f5b63b, #ff6b4a);
-  box-shadow: 0 0 24px rgba(245, 182, 59, 0.22);
+  background: linear-gradient(90deg, rgba(246, 242, 233, 0.22), rgba(246, 242, 233, 0.95));
+  box-shadow: 0 0 18px rgba(246, 242, 233, 0.12);
 }
 
 .comparison-scroll {
@@ -461,36 +461,50 @@ input[type="range"] {
 
 .token-fragment {
   --score: 0;
-  --alpha: 0.06;
-  --underline: 1px;
+  --hue: 214;
   position: relative;
   padding: 0;
   margin: 0;
   border-radius: 2px;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-  background:
-    linear-gradient(
-      to top,
-      hsla(var(--hue), 92%, 58%, calc(var(--alpha) * 1.14)) 0,
-      hsla(var(--hue), 92%, 58%, calc(var(--alpha) * 1.14)) 0.18em,
-      transparent 0.18em
-    ),
-    linear-gradient(
-      to top,
-      hsla(var(--hue), 92%, 58%, calc(var(--alpha) * 0.38)) 0,
-      hsla(var(--hue), 92%, 58%, calc(var(--alpha) * 0.38)) 1.05em,
-      transparent 1.05em
-    );
+  color: hsl(var(--hue), 58%, calc(34% + var(--score) * 38%));
+  opacity: calc(0.28 + var(--score) * 0.72);
+  text-decoration: none;
+  background: transparent;
+  transition:
+    opacity 140ms ease,
+    color 140ms ease,
+    filter 140ms ease;
+}
+.token-fragment::after {
+  content: "Importance " attr(data-importance);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 7px);
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: rgba(12, 15, 22, 0.96);
   color: var(--text);
-  text-decoration-line: underline;
-  text-decoration-color: hsla(var(--hue), 96%, 62%, calc(0.34 + var(--score) * 0.54));
-  text-decoration-thickness: var(--underline);
-  text-underline-offset: 0.18em;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  z-index: 4;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
 }
 
-.token-fragment[data-score="low"] {
-  color: rgba(246, 242, 233, 0.74);
+.token-fragment:hover {
+  opacity: 1;
+  color: hsl(var(--hue), 72%, calc(48% + var(--score) * 30%));
+  z-index: 3;
+}
+.token-fragment:hover::after {
+  opacity: 1;
+  visibility: visible;
 }
 
 .kind-boundary,
@@ -540,6 +554,103 @@ input[type="range"] {
     width: 100%;
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
+}
+
+.context-modal {
+  width: min(920px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.context-modal::backdrop {
+  background: rgba(4, 6, 10, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+.context-modal-panel {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-height: 0;
+}
+
+.context-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.context-modal-heading h2 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 650;
+}
+
+.context-modal-heading p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.context-modal-close {
+  flex-shrink: 0;
+}
+
+.context-modal-field {
+  margin: 18px 22px 8px;
+}
+
+.context-modal-stats {
+  margin: 0 22px 14px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.context-preview-text {
+  margin: 0 22px 22px;
+  min-height: 220px;
+  max-height: min(58vh, 640px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #0a0d13;
+  color: rgba(246, 242, 233, 0.94);
+  padding: 16px 18px;
+  font-size: 0.96rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  transition: min-height 180ms ease;
+}
+
+.context-preview-text:empty::before {
+  content: "No tokens meet this threshold.";
+  color: var(--faint);
+}
+
+.run-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.context-preview-button {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 0.78rem;
+  color: var(--muted);
 }
 
 @media (max-width: 560px) {
