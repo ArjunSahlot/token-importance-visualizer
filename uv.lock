@@ -831,24 +831,19 @@ name = "token-importance-visualizer"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "torch" },
-]
-
-[package.optional-dependencies]
-generation = [
     { name = "accelerate" },
     { name = "safetensors" },
+    { name = "torch" },
     { name = "transformers" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "accelerate", marker = "extra == 'generation'", specifier = ">=1.8.0" },
-    { name = "safetensors", marker = "extra == 'generation'", specifier = ">=0.5.3" },
+    { name = "accelerate", specifier = ">=1.13.0" },
+    { name = "safetensors", specifier = ">=0.7.0" },
     { name = "torch", specifier = ">=2.12.0", index = "https://download.pytorch.org/whl/cu130" },
-    { name = "transformers", marker = "extra == 'generation'", specifier = ">=4.52.0" },
+    { name = "transformers", specifier = ">=5.3.0" },
 ]
-provides-extras = ["generation"]
 
 [[package]]
 name = "tokenizers"

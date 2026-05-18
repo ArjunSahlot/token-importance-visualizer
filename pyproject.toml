@@ -5,14 +5,10 @@ description = "Visualize token importance"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "accelerate>=1.13.0",
+    "safetensors>=0.7.0",
     "torch>=2.12.0",
-]
-
-[project.optional-dependencies]
-generation = [
-    "accelerate>=1.8.0",
-    "safetensors>=0.5.3",
-    "transformers>=4.52.0",
+    "transformers>=5.3.0",
 ]
 
 [project.scripts]
