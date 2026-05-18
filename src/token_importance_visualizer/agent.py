@@ -75,7 +75,7 @@ class AgentTraceGenerator:
         self.model.eval()
 
     def build_system_prompt(self) -> str:
-        return SYSTEM_PROMPT.format(tools=tool_prompt())
+        return SYSTEM_PROMPT.replace("{tools}", tool_prompt())
 
     def generate(
         self,
