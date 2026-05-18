@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Token Importance Visualizer</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="control-rail" aria-label="Controls">
+        <header class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div>
+            <h1>Token Importance</h1>
+            <p>Thread comparison workspace</p>
+          </div>
+        </header>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Thread</h2>
+            <span id="threadStats">0 messages</span>
+          </div>
+          <div class="button-row">
+            <label class="file-button" id="threadDropzone">
+              <input id="threadFile" type="file" accept=".json,.txt,.md,.markdown" />
+              <span>Upload Thread</span>
+            </label>
+            <button type="button" id="sampleButton">Sample</button>
+          </div>
+          <textarea id="threadEditor" spellcheck="false" aria-label="Chat thread editor"></textarea>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Importance Runs</h2>
+            <span id="runStats">0 runs</span>
+          </div>
+          <div class="button-row">
+            <label class="file-button" id="importanceDropzone">
+              <input id="importanceFiles" type="file" accept=".json,.csv,.tsv" multiple />
+              <span>Add Runs</span>
+            </label>
+            <button type="button" id="clearRunsButton">Clear</button>
+          </div>
+          <div id="runList" class="run-list" aria-live="polite"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Display</h2>
+            <span id="tokenStats">0 tokens</span>
+          </div>
+          <label class="field">
+            <span>Normalization</span>
+            <select id="normalizationMode">
+              <option value="per-run">Per run</option>
+              <option value="global">Global</option>
+              <option value="raw">Raw scores</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Intensity</span>
+            <input id="intensityRange" type="range" min="0.4" max="1.8" step="0.05" value="1" />
+          </label>
+          <button type="button" id="exportButton" class="wide-button">Export Workspace</button>
+        </section>
+      </aside>
+
+      <section class="workspace" aria-label="Comparison workspace">
+        <header class="workspace-top">
+          <div>
+            <h2>Comparison</h2>
+            <p id="workspaceSummary">Ready</p>
+          </div>
+          <div class="legend" aria-hidden="true">
+            <span>low</span>
+            <div class="legend-bar"></div>
+            <span>high</span>
+          </div>
+        </header>
+
+        <div class="comparison-scroll">
+          <div id="comparisonGrid" class="comparison-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
