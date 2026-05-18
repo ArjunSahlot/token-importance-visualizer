@@ -1,15 +1,7 @@
-const SAMPLE_THREAD = `system: Respond with crisp, grounded explanations.
-
-user: Show me why token-level attribution is useful for reviewing a model answer.
-
-assistant: Token importance makes the hidden shape of an answer visible. It highlights which words carried the decision, where the model leaned on context, and which phrases deserve a closer human read.`;
-
-const ACCENTS = [32, 166, 214, 282, 47, 328, 18, 256];
+const ACCENTS = [38, 171, 214, 282, 14, 328, 54, 246];
 
 const state = {
-  threadText: SAMPLE_THREAD,
-  messages: [],
-  tokenStream: [],
+  trace: normalizeTrace({ tokens: [], messages: [] }, "empty"),
   runs: [],
   normalization: "per-run",
   intensity: 1,
@@ -60,305 +52,163 @@ function readFile(file) {
   });
 }
 
-function parseThreadJson(data) {
-  const source = Array.isArray(data)
-    ? data
-    : data.messages || data.thread || data.conversation || data.turns;
-  if (!Array.isArray(source)) {
-    throw new Error("No message array found.");
-  }
-  return source.map((item) => {
-    if (typeof item === "string") {
-      return { role: "user", content: item };
+function normalizeTrace(data, source) {
+  const tokensSource = Array.isArray(data) ? data : data.tokens || data.token_ids || [];
+  const tokens = tokensSource.map((item, index) => {
+    if (typeof item === "number") {
+      return {
+        index,
+        id: item,
+        text: `[id:${item}]`,
+        role: null,
+        kind: "unresolved",
+      };
     }
     return {
-      role: String(item.role || item.speaker || item.author || "user").toLowerCase(),
-      content: String(item.content || item.text || item.message || ""),
+      index: Number(item.index ?? index),
+      id: Number(item.id ?? item.token_id ?? item.token ?? index),
+      text: String(item.text ?? item.decoded ?? item.piece ?? ""),
+      role: item.role ?? null,
+      kind: item.kind || inferKind(item.text ?? "", item.role),
+      importance: Number(item.importance ?? item.score ?? item.weight ?? NaN),
     };
   });
-}
 
-function parseThreadText(text) {
-  const trimmed = text.trim();
-  if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
-    try {
-      return parseThreadJson(JSON.parse(trimmed));
-    } catch {
-      // Fall through to role-prefixed parsing.
-    }
-  }
+  const messages = Array.isArray(data.messages) && data.messages.length
+    ? data.messages.map((message) => ({
+        role: String(message.role || "trace"),
+        start_token: Number(message.start_token ?? 0),
+        end_token: Number(message.end_token ?? tokens.length),
+      }))
+    : inferMessages(tokens);
 
-  const messages = [];
-  let current = null;
-  for (const line of text.split(/\r?\n/)) {
-    const match = line.match(/^\s*(system|developer|user|assistant|tool)\s*:\s*(.*)$/i);
-    if (match) {
-      if (current && current.content.trim()) {
-        messages.push({ role: current.role, content: current.content.trim() });
-      }
-      current = { role: match[1].toLowerCase(), content: match[2] };
-    } else if (current) {
-      current.content += `\n${line}`;
-    } else if (line.trim()) {
-      current = { role: "user", content: line };
-    }
-  }
-  if (current && current.content.trim()) {
-    messages.push({ role: current.role, content: current.content.trim() });
-  }
-  return messages.length ? messages : [{ role: "user", content: text }];
-}
-
-function threadToEditableText(messages) {
-  return messages.map((message) => `${message.role}: ${message.content}`).join("\n\n");
-}
-
-function tokenizeContent(text, messageIndex) {
-  const tokens = [];
-  const pattern = /\S+\s*/g;
-  let match;
-  while ((match = pattern.exec(text))) {
-    const raw = match[0];
-    const token = raw.trimEnd();
-    if (!token) continue;
-    tokens.push({
-      token,
-      messageIndex,
-      start: match.index,
-      end: match.index + token.length,
-      globalIndex: 0,
-    });
-  }
-  return tokens;
-}
-
-function rebuildThread() {
-  state.messages = parseThreadText(state.threadText);
-  state.tokenStream = state.messages.flatMap((message, messageIndex) =>
-    tokenizeContent(message.content, messageIndex),
-  );
-  state.tokenStream.forEach((token, index) => {
-    token.globalIndex = index;
-  });
-}
-
-function normalizeValues(values, minOverride, maxOverride) {
-  const finite = values.map((value) => Number(value)).filter(Number.isFinite);
-  if (!finite.length) return values.map(() => 0);
-  const min = Number.isFinite(minOverride) ? minOverride : Math.min(...finite);
-  const max = Number.isFinite(maxOverride) ? maxOverride : Math.max(...finite);
-  if (max === min) return values.map(() => 0);
-  return values.map((value) => clamp((Number(value) - min) / (max - min)));
-}
-
-function alignRunScores(run) {
-  const rawScores = run.scores.map((score) => Number(score)).filter(Number.isFinite);
-  const contentTokens = state.tokenStream;
-  if (!contentTokens.length) return [];
-
-  const hasRoleTokens = run.tokens.some((token) => /^(system|developer|user|assistant|tool):$/i.test(token));
-  const sourceScores = hasRoleTokens
-    ? run.tokens.reduce((scores, token, index) => {
-        if (!/^(system|developer|user|assistant|tool):$/i.test(token)) {
-          scores.push(rawScores[index] ?? 0);
-        }
-        return scores;
-      }, [])
-    : rawScores;
-
-  return contentTokens.map((_, index) => sourceScores[index] ?? 0);
-}
-
-function getAlignedRuns() {
-  const aligned = state.runs.map((run) => ({
-    ...run,
-    alignedRaw: alignRunScores(run),
-  }));
-  if (state.normalization === "global") {
-    const allScores = aligned.flatMap((run) => run.alignedRaw).filter(Number.isFinite);
-    const min = allScores.length ? Math.min(...allScores) : 0;
-    const max = allScores.length ? Math.max(...allScores) : 1;
-    return aligned.map((run) => ({ ...run, aligned: normalizeValues(run.alignedRaw, min, max) }));
-  }
-  if (state.normalization === "raw") {
-    return aligned.map((run) => ({ ...run, aligned: run.alignedRaw.map((score) => clamp(score)) }));
-  }
-  return aligned.map((run) => ({ ...run, aligned: normalizeValues(run.alignedRaw) }));
-}
-
-function buildSparkline(scores) {
-  const normalized = normalizeValues(scores);
-  if (!normalized.length) {
-    return "";
-  }
-  const bars = [];
-  const bucketCount = 28;
-  for (let index = 0; index < bucketCount; index += 1) {
-    const start = Math.floor((index / bucketCount) * normalized.length);
-    const end = Math.max(start + 1, Math.floor(((index + 1) / bucketCount) * normalized.length));
-    const bucket = normalized.slice(start, end);
-    const value = bucket.reduce((sum, score) => sum + score, 0) / bucket.length;
-    bars.push(`<span style="height:${Math.max(2, Math.round(value * 40))}px; opacity:${0.24 + value * 0.62}"></span>`);
-  }
-  return bars.join("");
-}
-
-function renderRunList() {
-  elements.runList.innerHTML = state.runs
-    .map(
-      (run) => `
-        <div class="run-item" style="--hue:${run.hue}">
-          <div class="run-swatch" aria-hidden="true"></div>
-          <div>
-            <input class="run-name-input" value="${escapeHtml(run.label)}" data-run-label="${run.id}" aria-label="Run name" />
-            <div class="run-meta">${escapeHtml(run.source)} · ${run.scores.length} scores</div>
-          </div>
-          <button type="button" class="icon-button" data-remove-run="${run.id}" aria-label="Remove ${escapeHtml(run.label)}">x</button>
-        </div>
-      `,
-    )
-    .join("");
-}
-
-function renderToken(token, score, hue) {
-  const alpha = 0.05 + score * 0.48 * state.intensity;
-  const glow = 2 + score * 24 * state.intensity;
-  const lift = score * 9 * state.intensity;
-  const scoreLabel = score < 0.08 ? "low" : "active";
-  return `<span class="token" data-score="${scoreLabel}" title="${escapeHtml(token.token)} · ${score.toFixed(3)}" style="--score:${score.toFixed(4)}; --hue:${hue}; --alpha:${alpha.toFixed(4)}; --glow:${glow.toFixed(1)}px; --lift:${lift.toFixed(1)}px">${escapeHtml(token.token)}</span> `;
-}
-
-function renderMessage(message, messageIndex, run) {
-  const tokens = state.tokenStream.filter((token) => token.messageIndex === messageIndex);
-  const tokenHtml = tokens
-    .map((token) => renderToken(token, run.aligned[token.globalIndex] ?? 0, run.hue))
-    .join("");
-  const average =
-    tokens.reduce((sum, token) => sum + (run.aligned[token.globalIndex] || 0), 0) /
-    Math.max(tokens.length, 1);
-  return `
-    <section class="message">
-      <div class="message-meta">
-        <span class="role">${escapeHtml(message.role)}</span>
-        <span>${tokens.length} tokens · ${average.toFixed(2)} avg</span>
-      </div>
-      <div class="thread-body token-flow">${tokenHtml}</div>
-    </section>
-  `;
-}
-
-function renderComparison() {
-  const alignedRuns = getAlignedRuns();
-  if (!alignedRuns.length) {
-    elements.comparisonGrid.innerHTML = `<div class="empty-state">No importance runs loaded</div>`;
-    return;
-  }
-
-  elements.comparisonGrid.innerHTML = alignedRuns
-    .map((run) => {
-      const covered = Math.min(
-        run.scores.filter((score) => Number.isFinite(Number(score))).length,
-        state.tokenStream.length,
-      );
-      return `
-        <article class="run-column" style="--hue:${run.hue}">
-          <header class="run-header">
-            <div class="run-title-row">
-              <h3>${escapeHtml(run.label)}</h3>
-              <span class="coverage">${covered}/${state.tokenStream.length}</span>
-            </div>
-            <div class="run-meta">${escapeHtml(run.algorithm || "uploaded")} · ${escapeHtml(state.normalization)}</div>
-            <div class="sparkline" aria-hidden="true">${buildSparkline(run.aligned)}</div>
-          </header>
-          ${state.messages.map((message, index) => renderMessage(message, index, run)).join("")}
-        </article>
-      `;
-    })
-    .join("");
-}
-
-function renderStats() {
-  const messageCount = state.messages.length;
-  const tokenCount = state.tokenStream.length;
-  elements.threadStats.textContent = `${messageCount} ${messageCount === 1 ? "message" : "messages"}`;
-  elements.tokenStats.textContent = `${tokenCount} ${tokenCount === 1 ? "token" : "tokens"}`;
-  elements.runStats.textContent = `${state.runs.length} ${state.runs.length === 1 ? "run" : "runs"}`;
-  elements.workspaceSummary.textContent = `${tokenCount} tokens across ${messageCount} messages`;
-}
-
-function render() {
-  rebuildThread();
-  renderStats();
-  renderRunList();
-  renderComparison();
-}
-
-function makeRun({ label, tokens = [], scores = [], source = "uploaded", algorithm = "", hue }) {
-  const id = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
   return {
-    id,
-    label,
-    tokens,
-    scores,
+    format: data.format || "token-importance-trace",
+    version: data.version || 1,
+    model_path: data.model_path || data.model || "",
     source,
-    algorithm,
-    hue: hue ?? ACCENTS[state.runs.length % ACCENTS.length],
+    tokens,
+    messages,
+    importances: Array.isArray(data.importances) ? data.importances : [],
+    metadata: data.metadata || {},
   };
 }
 
-function extractJsonRun(data, fileName) {
-  const label = data.label || data.name || data.title || data.algorithm || basename(fileName);
-  const algorithm = data.algorithm || data.metadata?.algorithm || "";
+function inferKind(text, role) {
+  const value = String(text || "").trim();
+  if (value === "<|im_start|>" || value === "<|im_end|>") return "boundary";
+  if (["system", "developer", "user", "assistant", "tool"].includes(value)) return "role";
+  if (value.includes("<tool_call>") || value.includes("</tool_call>")) return "tool-call";
+  if (value.includes("<tool_response>") || value.includes("</tool_response>")) return "tool-response";
+  if (value.includes("<think>") || value.includes("</think>")) return "reasoning";
+  if (role === "tool") return "tool-response";
+  return "content";
+}
 
+function inferMessages(tokens) {
+  const spans = [];
+  let start = 0;
+  let role = "trace";
+  for (const token of tokens) {
+    if (token.kind === "role") {
+      if (token.index > start) spans.push({ role, start_token: start, end_token: token.index });
+      role = token.text.trim() || "trace";
+      start = token.index;
+    }
+  }
+  if (tokens.length) spans.push({ role, start_token: start, end_token: tokens.length });
+  return spans.length ? spans : [{ role: "trace", start_token: 0, end_token: tokens.length }];
+}
+
+function parseJsonFile(text, fileName) {
+  const data = JSON.parse(text);
   if (Array.isArray(data)) {
-    if (data.every((item) => typeof item === "number")) {
-      return makeRun({ label, scores: data, source: fileName, algorithm });
+    return { trace: normalizeTrace(data, fileName), runs: [] };
+  }
+  if (Array.isArray(data.tokens) || Array.isArray(data.token_ids)) {
+    const trace = normalizeTrace(data, fileName);
+    const runs = runsFromTrace(trace, fileName);
+    const inlineScores = trace.tokens.map((token) => token.importance);
+    if (inlineScores.some(Number.isFinite)) {
+      runs.push(makeRun({
+        label: data.label || basename(fileName),
+        algorithm: data.algorithm || "inline",
+        scores: inlineScores.map((score) => (Number.isFinite(score) ? score : 0)),
+        source: fileName,
+      }));
     }
-    return makeRun({
-      label,
-      source: fileName,
-      algorithm,
-      tokens: data.map((item) => String(item.token || item.text || item[0] || "")),
-      scores: data.map((item) => Number(item.importance ?? item.score ?? item.weight ?? item.value ?? item.raw ?? item[1] ?? 0)),
-    });
+    return { trace, runs };
   }
+  return { trace: null, runs: [extractRun(data, fileName)] };
+}
 
-  if (Array.isArray(data.tokens) && Array.isArray(data.importances)) {
-    return makeRun({
-      label,
-      source: fileName,
-      algorithm,
-      tokens: data.tokens.map(String),
-      scores: data.importances.map(Number),
-    });
-  }
+function runsFromTrace(trace, source) {
+  return trace.importances.map((run, index) => makeRun({
+    label: run.label || run.algorithm || `Run ${index + 1}`,
+    algorithm: run.algorithm || "uploaded",
+    scores: Array.isArray(run.scores) ? run.scores.map(Number) : [],
+    rawScores: Array.isArray(run.raw_scores) ? run.raw_scores.map(Number) : [],
+    source,
+    hue: ACCENTS[index % ACCENTS.length],
+  }));
+}
 
-  if (Array.isArray(data.tokens)) {
-    const tokens = data.tokens;
-    if (tokens.every((item) => typeof item === "number")) {
-      return makeRun({ label, source: fileName, algorithm, scores: tokens });
-    }
-    return makeRun({
-      label,
-      source: fileName,
-      algorithm,
-      tokens: tokens.map((item) => String(typeof item === "string" ? item : item.token || item.text || "")),
-      scores: tokens.map((item) =>
-        Number(
-          typeof item === "number"
-            ? item
-            : item.importance ?? item.score ?? item.weight ?? item.value ?? item.raw ?? 0,
-        ),
-      ),
-    });
-  }
+function sampleRuns(trace) {
+  const toolTerms = /tool_call|tool_response|list_directory|read_file|write_file|run_command|search_files|arguments|path/i;
+  const attentionSurprisal = trace.tokens.map((token, index) => {
+    const text = token.text || "";
+    const kindSignal = token.kind === "tool-call" ? 0.96 : token.kind === "tool-response" ? 0.82 : token.kind === "reasoning" ? 0.58 : 0.18;
+    const termSignal = toolTerms.test(text) ? 0.9 : 0;
+    const positionSignal = index / Math.max(trace.tokens.length - 1, 1);
+    return clamp(kindSignal * 0.58 + termSignal * 0.28 + positionSignal * 0.14);
+  });
+  const attentionFlow = trace.tokens.map((token, index) => {
+    const text = token.text || "";
+    const structural = ["boundary", "role"].includes(token.kind) ? 0.16 : 0;
+    const tool = toolTerms.test(text) || token.kind.includes("tool") ? 0.88 : 0;
+    const localPeak = (Math.sin(index * 0.47) + 1) * 0.08;
+    return clamp(structural + tool + localPeak);
+  });
+  return [
+    makeRun({
+      label: "Attention Surprisal",
+      algorithm: "attention-surprisal",
+      scores: attentionSurprisal,
+      source: "sample",
+      hue: ACCENTS[0],
+    }),
+    makeRun({
+      label: "Attention Flow",
+      algorithm: "attention-flow",
+      scores: attentionFlow,
+      source: "sample",
+      hue: ACCENTS[1],
+    }),
+  ];
+}
 
-  const scores = data.importances || data.scores || data.weights || data.values;
+function extractRun(data, fileName) {
+  const label = data.label || data.name || data.title || data.algorithm || basename(fileName);
+  const scores = data.scores || data.importances || data.weights || data.values;
   if (Array.isArray(scores)) {
-    return makeRun({ label, source: fileName, algorithm, scores: scores.map(Number) });
+    return makeRun({
+      label,
+      algorithm: data.algorithm || "uploaded",
+      scores: scores.map(Number),
+      source: fileName,
+    });
   }
-
-  throw new Error(`Could not find scores in ${fileName}.`);
+  if (Array.isArray(data.tokens)) {
+    return makeRun({
+      label,
+      algorithm: data.algorithm || "uploaded",
+      scores: data.tokens.map((token) =>
+        Number(token.importance ?? token.score ?? token.weight ?? token.value ?? 0),
+      ),
+      source: fileName,
+    });
+  }
+  throw new Error(`Could not find importance scores in ${fileName}.`);
 }
 
 function parseCsvRows(text, delimiter) {
@@ -395,102 +245,177 @@ function parseCsvRows(text, delimiter) {
 function extractCsvRun(text, fileName) {
   const delimiter = fileName.endsWith(".tsv") ? "\t" : ",";
   const rows = parseCsvRows(text, delimiter);
-  if (!rows.length) throw new Error(`No rows found in ${fileName}.`);
-  const header = rows[0].map((cell) => cell.trim().toLowerCase());
+  const header = rows[0]?.map((cell) => cell.trim().toLowerCase()) || [];
   const scoreIndex = header.findIndex((cell) => ["importance", "score", "weight", "value", "raw"].includes(cell));
-  const tokenIndex = header.findIndex((cell) => ["token", "text"].includes(cell));
   const dataRows = scoreIndex >= 0 ? rows.slice(1) : rows;
-  const fallbackScoreIndex = scoreIndex >= 0 ? scoreIndex : dataRows[0]?.length > 1 ? 1 : 0;
-  const fallbackTokenIndex = tokenIndex >= 0 ? tokenIndex : dataRows[0]?.length > 1 ? 0 : -1;
+  const column = scoreIndex >= 0 ? scoreIndex : dataRows[0]?.length > 1 ? 1 : 0;
   return makeRun({
     label: basename(fileName),
-    source: fileName,
     algorithm: "csv",
-    tokens: fallbackTokenIndex >= 0 ? dataRows.map((row) => String(row[fallbackTokenIndex] || "")) : [],
-    scores: dataRows.map((row) => Number(row[fallbackScoreIndex] || 0)),
+    scores: dataRows.map((row) => Number(row[column] || 0)),
+    source: fileName,
   });
 }
 
-async function handleThreadFile(file) {
-  const text = await readFile(file);
-  try {
-    if (file.name.endsWith(".json")) {
-      state.threadText = threadToEditableText(parseThreadJson(JSON.parse(text)));
-    } else {
-      state.threadText = text;
-    }
-  } catch (error) {
-    state.threadText = text;
-    console.warn(error);
+function makeRun({ label, algorithm, scores, rawScores = [], source, hue }) {
+  return {
+    id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    label,
+    algorithm,
+    scores,
+    rawScores,
+    source,
+    hue: hue ?? ACCENTS[state.runs.length % ACCENTS.length],
+  };
+}
+
+function normalizeValues(values, minOverride, maxOverride) {
+  const finite = values.map(Number).filter(Number.isFinite);
+  if (!finite.length) return values.map(() => 0);
+  const min = Number.isFinite(minOverride) ? minOverride : Math.min(...finite);
+  const max = Number.isFinite(maxOverride) ? maxOverride : Math.max(...finite);
+  if (max === min) return values.map(() => 0);
+  return values.map((value) => clamp((Number(value) - min) / (max - min)));
+}
+
+function getAlignedRuns() {
+  const aligned = state.runs.map((run) => ({
+    ...run,
+    alignedRaw: state.trace.tokens.map((_, index) => Number(run.scores[index] ?? 0)),
+  }));
+  if (state.normalization === "global") {
+    const all = aligned.flatMap((run) => run.alignedRaw).filter(Number.isFinite);
+    const min = all.length ? Math.min(...all) : 0;
+    const max = all.length ? Math.max(...all) : 1;
+    return aligned.map((run) => ({ ...run, aligned: normalizeValues(run.alignedRaw, min, max) }));
   }
-  elements.editor.value = state.threadText;
+  if (state.normalization === "raw") {
+    return aligned.map((run) => ({ ...run, aligned: run.alignedRaw.map((score) => clamp(score)) }));
+  }
+  return aligned.map((run) => ({ ...run, aligned: normalizeValues(run.alignedRaw) }));
+}
+
+function buildSparkline(scores) {
+  const normalized = normalizeValues(scores);
+  const bars = [];
+  const bucketCount = 36;
+  for (let index = 0; index < bucketCount; index += 1) {
+    const start = Math.floor((index / bucketCount) * normalized.length);
+    const end = Math.max(start + 1, Math.floor(((index + 1) / bucketCount) * normalized.length));
+    const bucket = normalized.slice(start, end);
+    const value = bucket.reduce((sum, score) => sum + score, 0) / Math.max(bucket.length, 1);
+    bars.push(`<span style="height:${Math.max(2, Math.round(value * 34))}px; opacity:${0.24 + value * 0.6}"></span>`);
+  }
+  return bars.join("");
+}
+
+function renderToken(token, score, hue) {
+  const alpha = (0.04 + score * 0.36) * state.intensity;
+  const underline = 1 + score * 4 * state.intensity;
+  const label = `#${token.index} id ${token.id} · ${score.toFixed(3)}`;
+  return `<span class="token-fragment kind-${escapeHtml(token.kind)}" data-score="${score < 0.08 ? "low" : "active"}" title="${escapeHtml(label)}" style="--score:${score.toFixed(4)}; --hue:${hue}; --alpha:${alpha.toFixed(4)}; --underline:${underline.toFixed(2)}px">${escapeHtml(token.text)}</span>`;
+}
+
+function renderMessage(message, run) {
+  const tokens = state.trace.tokens.slice(message.start_token, message.end_token);
+  const average = tokens.reduce((sum, token) => sum + (run.aligned[token.index] || 0), 0) / Math.max(tokens.length, 1);
+  return `
+    <section class="trace-message">
+      <div class="message-meta">
+        <span class="role">${escapeHtml(message.role)}</span>
+        <span>${tokens.length} tokens · ${average.toFixed(2)} avg</span>
+      </div>
+      <div class="trace-text">${tokens.map((token) => renderToken(token, run.aligned[token.index] ?? 0, run.hue)).join("")}</div>
+    </section>
+  `;
+}
+
+function renderComparison() {
+  const runs = getAlignedRuns();
+  if (!runs.length) {
+    elements.comparisonGrid.innerHTML = `<div class="empty-state">Upload a scored trace or importance run</div>`;
+    return;
+  }
+  elements.comparisonGrid.innerHTML = runs.map((run) => `
+    <article class="run-column" style="--hue:${run.hue}">
+      <header class="run-header">
+        <div class="run-title-row">
+          <h3>${escapeHtml(run.label)}</h3>
+          <span class="coverage">${Math.min(run.scores.length, state.trace.tokens.length)}/${state.trace.tokens.length}</span>
+        </div>
+        <div class="run-meta">${escapeHtml(run.algorithm || "uploaded")} · ${escapeHtml(state.normalization)}</div>
+        <div class="sparkline" aria-hidden="true">${buildSparkline(run.aligned)}</div>
+      </header>
+      ${state.trace.messages.map((message) => renderMessage(message, run)).join("")}
+    </article>
+  `).join("");
+}
+
+function renderRunList() {
+  elements.runList.innerHTML = state.runs.map((run) => `
+    <div class="run-item" style="--hue:${run.hue}">
+      <div class="run-swatch" aria-hidden="true"></div>
+      <div>
+        <input class="run-name-input" value="${escapeHtml(run.label)}" data-run-label="${run.id}" aria-label="Run name" />
+        <div class="run-meta">${escapeHtml(run.source)} · ${run.scores.length} scores</div>
+      </div>
+      <button type="button" class="icon-button" data-remove-run="${run.id}" aria-label="Remove ${escapeHtml(run.label)}">x</button>
+    </div>
+  `).join("");
+}
+
+function renderStats() {
+  const messageCount = state.trace.messages.length;
+  const tokenCount = state.trace.tokens.length;
+  elements.threadStats.textContent = `${messageCount} spans`;
+  elements.tokenStats.textContent = `${tokenCount} tokens`;
+  elements.runStats.textContent = `${state.runs.length} runs`;
+  elements.workspaceSummary.textContent = `${tokenCount} tokenizer tokens · ${messageCount} agent spans`;
+  elements.editor.value = state.trace.tokens.map((token) => token.text).join("");
+}
+
+function render() {
+  renderStats();
+  renderRunList();
+  renderComparison();
+}
+
+async function handleTraceFile(file) {
+  const text = await readFile(file);
+  const parsed = parseJsonFile(text, file.name);
+  if (parsed.trace) {
+    state.trace = parsed.trace;
+    state.runs = parsed.runs.length ? parsed.runs : [];
+  } else {
+    state.runs.push(...parsed.runs);
+  }
   render();
 }
 
 async function handleImportanceFiles(files) {
-  const parsedRuns = [];
+  const runs = [];
   for (const file of files) {
     const text = await readFile(file);
-    const run = file.name.endsWith(".json")
-      ? extractJsonRun(JSON.parse(text), file.name)
-      : extractCsvRun(text, file.name);
-    parsedRuns.push(run);
+    if (file.name.endsWith(".json")) {
+      const parsed = parseJsonFile(text, file.name);
+      if (parsed.trace && !state.trace.tokens.length) state.trace = parsed.trace;
+      runs.push(...parsed.runs);
+    } else {
+      runs.push(extractCsvRun(text, file.name));
+    }
   }
-  state.runs.push(...parsedRuns);
+  state.runs.push(...runs);
   render();
 }
 
-function sampleScoreSets(tokens) {
-  const keywords = new Set(["token", "importance", "attribution", "hidden", "decision", "context", "human"]);
-  const lexical = tokens.map((token) => {
-    const clean = token.token.toLowerCase().replace(/[^a-z0-9]/g, "");
-    return (Math.min(clean.length / 12, 1) + (keywords.has(clean) ? 0.85 : 0)) / 1.85;
-  });
-  const context = tokens.map((token, index) => {
-    const clean = token.token.toLowerCase();
-    const phraseSignal = /model|answer|context|reviewing|visible/.test(clean) ? 0.9 : 0.1;
-    return clamp(phraseSignal * 0.7 + (index / Math.max(tokens.length - 1, 1)) * 0.3);
-  });
-  const contrast = tokens.map((token, index) => {
-    const clean = token.token.toLowerCase();
-    const pulse = (Math.sin(index * 1.45) + 1) / 2;
-    const semantic = /hidden|shape|decision|phrases|closer/.test(clean) ? 1 : 0;
-    return clamp(pulse * 0.38 + semantic * 0.62);
-  });
-  return { lexical, context, contrast };
-}
-
-function loadSample() {
-  state.threadText = SAMPLE_THREAD;
-  elements.editor.value = state.threadText;
-  rebuildThread();
-  const samples = sampleScoreSets(state.tokenStream);
-  state.runs = [
-    makeRun({
-      label: "Lexical baseline",
-      source: "sample",
-      algorithm: "lexical-salience",
-      tokens: state.tokenStream.map((token) => token.token),
-      scores: samples.lexical,
-      hue: ACCENTS[0],
-    }),
-    makeRun({
-      label: "Context-sensitive",
-      source: "sample",
-      algorithm: "attention-rollout",
-      tokens: state.tokenStream.map((token) => token.token),
-      scores: samples.context,
-      hue: ACCENTS[1],
-    }),
-    makeRun({
-      label: "Contrastive probe",
-      source: "sample",
-      algorithm: "gradient-proxy",
-      tokens: state.tokenStream.map((token) => token.token),
-      scores: samples.contrast,
-      hue: ACCENTS[2],
-    }),
-  ];
+async function loadSample() {
+  const response = await fetch("./sample-agent-trace.json");
+  if (!response.ok) {
+    throw new Error(`Could not load sample trace (${response.status})`);
+  }
+  state.trace = normalizeTrace(await response.json(), "sample");
+  const uploadedRuns = runsFromTrace(state.trace, "sample");
+  state.runs = uploadedRuns.length ? uploadedRuns : sampleRuns(state.trace);
   render();
 }
 
@@ -520,14 +445,9 @@ function setupDropzone(label, callback) {
   });
 }
 
-elements.editor.addEventListener("input", () => {
-  state.threadText = elements.editor.value;
-  render();
-});
-
 elements.threadFile.addEventListener("change", (event) => {
   const [file] = event.target.files || [];
-  if (file) handleThreadFile(file);
+  if (file) handleTraceFile(file).catch((error) => alert(error.message));
   event.target.value = "";
 });
 
@@ -537,7 +457,9 @@ elements.importanceFiles.addEventListener("change", (event) => {
   event.target.value = "";
 });
 
-elements.sampleButton.addEventListener("click", loadSample);
+elements.sampleButton.addEventListener("click", () => {
+  loadSample().catch((error) => alert(error.message));
+});
 
 elements.clearRunsButton.addEventListener("click", () => {
   state.runs = [];
@@ -556,15 +478,18 @@ elements.intensityRange.addEventListener("input", () => {
 
 elements.exportButton.addEventListener("click", () => {
   downloadJson("token-importance-workspace.json", {
-    messages: state.messages,
-    runs: state.runs.map(({ id, hue, ...run }) => run),
-    normalization: state.normalization,
+    ...state.trace,
+    importances: state.runs.map((run) => ({
+      label: run.label,
+      algorithm: run.algorithm,
+      scores: run.scores,
+      raw_scores: run.rawScores,
+    })),
   });
 });
 
 elements.runList.addEventListener("input", (event) => {
   const runId = event.target.dataset.runLabel;
-  if (!runId) return;
   const run = state.runs.find((candidate) => candidate.id === runId);
   if (run) {
     run.label = event.target.value;
@@ -579,9 +504,9 @@ elements.runList.addEventListener("click", (event) => {
   render();
 });
 
-setupDropzone(elements.threadDropzone, ([file]) => handleThreadFile(file));
+setupDropzone(elements.threadDropzone, ([file]) => handleTraceFile(file).catch((error) => alert(error.message)));
 setupDropzone(elements.importanceDropzone, (files) =>
   handleImportanceFiles(files).catch((error) => alert(error.message)),
 );
 
-loadSample();
+loadSample().catch(() => render());

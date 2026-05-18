@@ -1,11 +1,11 @@
 # Token Importance Visualizer
 
-An elegant local workspace for comparing token-importance runs over the same chat thread.
+An elegant local workspace for comparing model-aware importances over tokenizer-level agent traces.
 
 The project has two pieces:
 
-- `web/`: a static browser interface for uploading/editing a chat thread and comparing multiple importance files side by side.
-- `src/token_importance_visualizer/`: a small Python pipeline for scoring text with swappable algorithms and, with optional extras, generating text from local Hugging Face model directories under `models/`.
+- `web/`: a static browser interface for uploading decoded token traces and comparing multiple importance runs side by side.
+- `src/token_importance_visualizer/`: a Python toolkit for agent-style trace generation, raw token decoding, and model-aware token scoring.
 
 ## Web Interface
 
@@ -19,70 +19,87 @@ Then open [http://127.0.0.1:4173](http://127.0.0.1:4173).
 
 The interface supports:
 
-- Chat thread uploads as `.json`, `.txt`, `.md`, or `.markdown`.
-- In-place thread editing.
-- Multiple token-importance uploads as `.json`, `.csv`, or `.tsv`.
+- Decoded token trace uploads as `.json`.
+- Raw token ID list uploads for inspection; decode them first with the CLI for normal text rendering.
+- Multiple token-importance uploads as scored trace `.json`, score-vector `.json`, `.csv`, or `.tsv`.
 - Per-run, global, and raw-score normalization for side-by-side comparison.
 - Workspace export back to JSON.
 
 ## Input Formats
 
-Chat JSON can be an object with `messages`:
+The fundamental input is a token ID list like `test.json`:
 
 ```json
-{
-  "messages": [
-    { "role": "user", "content": "What changed?" },
-    { "role": "assistant", "content": "The highlighted tokens changed." }
-  ]
-}
+[248045, 8678, 198, 2523]
 ```
 
-Importance JSON can use the pipeline output:
-
-```json
-{
-  "label": "Lexical baseline",
-  "algorithm": "lexical-salience",
-  "tokens": [
-    { "token": "The", "importance": 0.24 },
-    { "token": "highlighted", "importance": 0.91 }
-  ]
-}
-```
-
-CSV and TSV files can use `token,importance`, `token,score`, or a single numeric score column.
-
-## Pipeline
-
-List local models and algorithms:
+Decode it with the tokenizer before visualizing:
 
 ```bash
-uv run tiv list-models --models-dir models
+uv run tiv decode-tokens test.json \
+  --model-dir models/qwen-3.5-2b \
+  --output trace.json
+```
+
+A decoded trace contains token IDs, decoded token text pieces, inferred agent spans, and optional importance runs:
+
+```json
+{
+  "format": "token-importance-trace",
+  "model_path": "models/qwen-3.5-2b",
+  "tokens": [
+    { "index": 0, "id": 248045, "text": "<|im_start|>", "kind": "boundary" },
+    { "index": 1, "id": 8678, "text": "system", "kind": "role" }
+  ],
+  "importances": [
+    { "label": "Attention Surprisal", "algorithm": "attention-surprisal", "scores": [0.1, 0.4] }
+  ]
+}
+```
+
+CSV and TSV importance files can use `token,importance`, `token,score`, or a single numeric score column. Scores align by token index.
+
+## Agent TUI
+
+Generate traces in the tool-using agent format:
+
+```bash
+uv run tiv agent-tui --model-dir models/qwen-3.5-2b --workspace .
+```
+
+Inside the TUI:
+
+- `/export trace.json` writes a decoded trace.
+- `/export-ids tokens.json` writes the raw token ID list.
+- `/export-scored scored.json attention-surprisal` writes a decoded trace with model-aware importances.
+
+The generator uses the agent harness format with `<|im_start|>`, `<tool_call>`, and `<tool_response>` spans so tool decisions and tool outputs can be weighted and visualized.
+
+## Scoring
+
+List model-aware algorithms:
+
+```bash
 uv run tiv algorithms
 ```
 
-Score an existing thread with the lightweight baseline:
+Add importances to a raw token list or decoded trace:
 
 ```bash
-uv run tiv score examples/chat-thread.json \
-  --algorithm lexical-salience \
-  --output examples/importance-lexical.json
+uv run tiv score-tokens test.json \
+  --model-dir models/qwen-3.5-2b \
+  --algorithm attention-surprisal \
+  --output scored-trace.json
 ```
 
-Generate with a local model and score generated tokens by model surprise:
+Available algorithms:
 
-```bash
-uv sync --extra generation
-uv run --extra generation tiv generate \
-  --model-dir models/qwen3-0.6b \
-  --prompt "Explain why token attribution is useful." \
-  --algorithm logprob-surprise \
-  --output run.json
-```
+- `attention-flow`: scores tokens by how much later positions attend back to them across returned attention layers.
+- `surprisal`: scores tokens by next-token negative log probability under the local model.
+- `attention-surprisal`: default blend of attention-flow and surprisal.
 
 ## Adding Algorithms
 
-Add a class that implements `score(text, tokens, context)` in `src/token_importance_visualizer/algorithms/`, then register it in `src/token_importance_visualizer/algorithms/registry.py`.
+Add a model-aware scorer in `src/token_importance_visualizer/model_scoring.py`, then add its name to `MODEL_AWARE_ALGORITHMS`.
 
-Algorithms receive normalized display tokens plus optional model context, so simple heuristics and model-aware attribution methods can share the same output schema.
+Algorithms operate over tokenizer token IDs, use the known local model, and export scores aligned by token index.

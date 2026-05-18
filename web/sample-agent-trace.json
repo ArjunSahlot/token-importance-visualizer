@@ -1,0 +1,1284 @@
+{
+  "tokens": [
+    {
+      "index": 0,
+      "id": 248045,
+      "text": "<|im_start|>",
+      "role": null,
+      "kind": "boundary",
+      "start": 0,
+      "end": 12
+    },
+    {
+      "index": 1,
+      "id": 8678,
+      "text": "system",
+      "role": null,
+      "kind": "role",
+      "start": 12,
+      "end": 18
+    },
+    {
+      "index": 2,
+      "id": 198,
+      "text": "\n",
+      "role": "system",
+      "kind": "content",
+      "start": 18,
+      "end": 19
+    },
+    {
+      "index": 3,
+      "id": 2523,
+      "text": "You",
+      "role": "system",
+      "kind": "content",
+      "start": 19,
+      "end": 22
+    },
+    {
+      "index": 4,
+      "id": 513,
+      "text": " are",
+      "role": "system",
+      "kind": "content",
+      "start": 22,
+      "end": 26
+    },
+    {
+      "index": 5,
+      "id": 264,
+      "text": " a",
+      "role": "system",
+      "kind": "content",
+      "start": 26,
+      "end": 28
+    },
+    {
+      "index": 6,
+      "id": 10631,
+      "text": " helpful",
+      "role": "system",
+      "kind": "content",
+      "start": 28,
+      "end": 36
+    },
+    {
+      "index": 7,
+      "id": 10505,
+      "text": " coding",
+      "role": "system",
+      "kind": "content",
+      "start": 36,
+      "end": 43
+    },
+    {
+      "index": 8,
+      "id": 17313,
+      "text": " assistant",
+      "role": "system",
+      "kind": "role",
+      "start": 43,
+      "end": 53
+    },
+    {
+      "index": 9,
+      "id": 13,
+      "text": ".",
+      "role": "system",
+      "kind": "content",
+      "start": 53,
+      "end": 54
+    },
+    {
+      "index": 10,
+      "id": 5272,
+      "text": " Use",
+      "role": "system",
+      "kind": "content",
+      "start": 54,
+      "end": 58
+    },
+    {
+      "index": 11,
+      "id": 7141,
+      "text": " tools",
+      "role": "system",
+      "kind": "content",
+      "start": 58,
+      "end": 64
+    },
+    {
+      "index": 12,
+      "id": 948,
+      "text": " when",
+      "role": "system",
+      "kind": "content",
+      "start": 64,
+      "end": 69
+    },
+    {
+      "index": 13,
+      "id": 5222,
+      "text": " useful",
+      "role": "system",
+      "kind": "content",
+      "start": 69,
+      "end": 76
+    },
+    {
+      "index": 14,
+      "id": 13,
+      "text": ".",
+      "role": "system",
+      "kind": "content",
+      "start": 76,
+      "end": 77
+    },
+    {
+      "index": 15,
+      "id": 248046,
+      "text": "<|im_end|>",
+      "role": "system",
+      "kind": "boundary",
+      "start": 77,
+      "end": 87
+    },
+    {
+      "index": 16,
+      "id": 198,
+      "text": "\n",
+      "role": null,
+      "kind": "content",
+      "start": 87,
+      "end": 88
+    },
+    {
+      "index": 17,
+      "id": 248045,
+      "text": "<|im_start|>",
+      "role": null,
+      "kind": "boundary",
+      "start": 88,
+      "end": 100
+    },
+    {
+      "index": 18,
+      "id": 846,
+      "text": "user",
+      "role": null,
+      "kind": "role",
+      "start": 100,
+      "end": 104
+    },
+    {
+      "index": 19,
+      "id": 198,
+      "text": "\n",
+      "role": "user",
+      "kind": "content",
+      "start": 104,
+      "end": 105
+    },
+    {
+      "index": 20,
+      "id": 7744,
+      "text": "under",
+      "role": "user",
+      "kind": "content",
+      "start": 105,
+      "end": 110
+    },
+    {
+      "index": 21,
+      "id": 2598,
+      "text": "stand",
+      "role": "user",
+      "kind": "content",
+      "start": 110,
+      "end": 115
+    },
+    {
+      "index": 22,
+      "id": 279,
+      "text": " the",
+      "role": "user",
+      "kind": "content",
+      "start": 115,
+      "end": 119
+    },
+    {
+      "index": 23,
+      "id": 1428,
+      "text": " current",
+      "role": "user",
+      "kind": "content",
+      "start": 119,
+      "end": 127
+    },
+    {
+      "index": 24,
+      "id": 2313,
+      "text": " project",
+      "role": "user",
+      "kind": "content",
+      "start": 127,
+      "end": 135
+    },
+    {
+      "index": 25,
+      "id": 1973,
+      "text": " without",
+      "role": "user",
+      "kind": "content",
+      "start": 135,
+      "end": 143
+    },
+    {
+      "index": 26,
+      "id": 888,
+      "text": " over",
+      "role": "user",
+      "kind": "content",
+      "start": 143,
+      "end": 148
+    },
+    {
+      "index": 27,
+      "id": 5122,
+      "text": " reading",
+      "role": "user",
+      "kind": "content",
+      "start": 148,
+      "end": 156
+    },
+    {
+      "index": 28,
+      "id": 1248,
+      "text": " long",
+      "role": "user",
+      "kind": "content",
+      "start": 156,
+      "end": 161
+    },
+    {
+      "index": 29,
+      "id": 3425,
+      "text": " files",
+      "role": "user",
+      "kind": "content",
+      "start": 161,
+      "end": 167
+    },
+    {
+      "index": 30,
+      "id": 248046,
+      "text": "<|im_end|>",
+      "role": "user",
+      "kind": "boundary",
+      "start": 167,
+      "end": 177
+    },
+    {
+      "index": 31,
+      "id": 198,
+      "text": "\n",
+      "role": null,
+      "kind": "content",
+      "start": 177,
+      "end": 178
+    },
+    {
+      "index": 32,
+      "id": 248045,
+      "text": "<|im_start|>",
+      "role": null,
+      "kind": "boundary",
+      "start": 178,
+      "end": 190
+    },
+    {
+      "index": 33,
+      "id": 74455,
+      "text": "assistant",
+      "role": null,
+      "kind": "role",
+      "start": 190,
+      "end": 199
+    },
+    {
+      "index": 34,
+      "id": 198,
+      "text": "\n",
+      "role": "assistant",
+      "kind": "content",
+      "start": 199,
+      "end": 200
+    },
+    {
+      "index": 35,
+      "id": 248068,
+      "text": "<think>",
+      "role": "assistant",
+      "kind": "reasoning",
+      "start": 200,
+      "end": 207
+    },
+    {
+      "index": 36,
+      "id": 198,
+      "text": "\n",
+      "role": "assistant",
+      "kind": "content",
+      "start": 207,
+      "end": 208
+    },
+    {
+      "index": 37,
+      "id": 40,
+      "text": "I",
+      "role": "assistant",
+      "kind": "content",
+      "start": 208,
+      "end": 209
+    },
+    {
+      "index": 38,
+      "id": 1220,
+      "text": " should",
+      "role": "assistant",
+      "kind": "content",
+      "start": 209,
+      "end": 216
+    },
+    {
+      "index": 39,
+      "id": 23331,
+      "text": " inspect",
+      "role": "assistant",
+      "kind": "content",
+      "start": 216,
+      "end": 224
+    },
+    {
+      "index": 40,
+      "id": 1066,
+      "text": " just",
+      "role": "assistant",
+      "kind": "content",
+      "start": 224,
+      "end": 229
+    },
+    {
+      "index": 41,
+      "id": 279,
+      "text": " the",
+      "role": "assistant",
+      "kind": "content",
+      "start": 229,
+      "end": 233
+    },
+    {
+      "index": 42,
+      "id": 1844,
+      "text": " top",
+      "role": "assistant",
+      "kind": "content",
+      "start": 233,
+      "end": 237
+    },
+    {
+      "index": 43,
+      "id": 11258,
+      "text": "-level",
+      "role": "assistant",
+      "kind": "content",
+      "start": 237,
+      "end": 243
+    },
+    {
+      "index": 44,
+      "id": 5759,
+      "text": " structure",
+      "role": "assistant",
+      "kind": "content",
+      "start": 243,
+      "end": 253
+    },
+    {
+      "index": 45,
+      "id": 1118,
+      "text": " first",
+      "role": "assistant",
+      "kind": "content",
+      "start": 253,
+      "end": 259
+    },
+    {
+      "index": 46,
+      "id": 13,
+      "text": ".",
+      "role": "assistant",
+      "kind": "content",
+      "start": 259,
+      "end": 260
+    },
+    {
+      "index": 47,
+      "id": 198,
+      "text": "\n",
+      "role": "assistant",
+      "kind": "content",
+      "start": 260,
+      "end": 261
+    },
+    {
+      "index": 48,
+      "id": 248069,
+      "text": "</think>",
+      "role": "assistant",
+      "kind": "reasoning",
+      "start": 261,
+      "end": 269
+    },
+    {
+      "index": 49,
+      "id": 271,
+      "text": "\n\n",
+      "role": "assistant",
+      "kind": "content",
+      "start": 269,
+      "end": 271
+    },
+    {
+      "index": 50,
+      "id": 248058,
+      "text": "<tool_call>",
+      "role": "assistant",
+      "kind": "tool-call",
+      "start": 271,
+      "end": 282
+    },
+    {
+      "index": 51,
+      "id": 198,
+      "text": "\n",
+      "role": "assistant",
+      "kind": "content",
+      "start": 282,
+      "end": 283
+    },
+    {
+      "index": 52,
+      "id": 4754,
+      "text": "{\"",
+      "role": "assistant",
+      "kind": "content",
+      "start": 283,
+      "end": 285
+    },
+    {
+      "index": 53,
+      "id": 591,
+      "text": "name",
+      "role": "assistant",
+      "kind": "content",
+      "start": 285,
+      "end": 289
+    },
+    {
+      "index": 54,
+      "id": 3147,
+      "text": "\":\"",
+      "role": "assistant",
+      "kind": "content",
+      "start": 289,
+      "end": 292
+    },
+    {
+      "index": 55,
+      "id": 1551,
+      "text": "list",
+      "role": "assistant",
+      "kind": "content",
+      "start": 292,
+      "end": 296
+    },
+    {
+      "index": 56,
+      "id": 14416,
+      "text": "_directory",
+      "role": "assistant",
+      "kind": "content",
+      "start": 296,
+      "end": 306
+    },
+    {
+      "index": 57,
+      "id": 2129,
+      "text": "\",\"",
+      "role": "assistant",
+      "kind": "content",
+      "start": 306,
+      "end": 309
+    },
+    {
+      "index": 58,
+      "id": 15889,
+      "text": "arguments",
+      "role": "assistant",
+      "kind": "content",
+      "start": 309,
+      "end": 318
+    },
+    {
+      "index": 59,
+      "id": 21624,
+      "text": "\":{\"",
+      "role": "assistant",
+      "kind": "content",
+      "start": 318,
+      "end": 322
+    },
+    {
+      "index": 60,
+      "id": 2267,
+      "text": "path",
+      "role": "assistant",
+      "kind": "content",
+      "start": 322,
+      "end": 326
+    },
+    {
+      "index": 61,
+      "id": 3147,
+      "text": "\":\"",
+      "role": "assistant",
+      "kind": "content",
+      "start": 326,
+      "end": 329
+    },
+    {
+      "index": 62,
+      "id": 1149,
+      "text": ".\"",
+      "role": "assistant",
+      "kind": "content",
+      "start": 329,
+      "end": 331
+    },
+    {
+      "index": 63,
+      "id": 3307,
+      "text": "}}",
+      "role": "assistant",
+      "kind": "content",
+      "start": 331,
+      "end": 333
+    },
+    {
+      "index": 64,
+      "id": 198,
+      "text": "\n",
+      "role": "assistant",
+      "kind": "content",
+      "start": 333,
+      "end": 334
+    },
+    {
+      "index": 65,
+      "id": 248059,
+      "text": "</tool_call>",
+      "role": "assistant",
+      "kind": "tool-call",
+      "start": 334,
+      "end": 346
+    },
+    {
+      "index": 66,
+      "id": 248046,
+      "text": "<|im_end|>",
+      "role": "assistant",
+      "kind": "boundary",
+      "start": 346,
+      "end": 356
+    },
+    {
+      "index": 67,
+      "id": 198,
+      "text": "\n",
+      "role": null,
+      "kind": "content",
+      "start": 356,
+      "end": 357
+    },
+    {
+      "index": 68,
+      "id": 248045,
+      "text": "<|im_start|>",
+      "role": null,
+      "kind": "boundary",
+      "start": 357,
+      "end": 369
+    },
+    {
+      "index": 69,
+      "id": 846,
+      "text": "user",
+      "role": null,
+      "kind": "role",
+      "start": 369,
+      "end": 373
+    },
+    {
+      "index": 70,
+      "id": 198,
+      "text": "\n",
+      "role": "user",
+      "kind": "content",
+      "start": 373,
+      "end": 374
+    },
+    {
+      "index": 71,
+      "id": 248066,
+      "text": "<tool_response>",
+      "role": "user",
+      "kind": "tool-response",
+      "start": 374,
+      "end": 389
+    },
+    {
+      "index": 72,
+      "id": 198,
+      "text": "\n",
+      "role": "user",
+      "kind": "content",
+      "start": 389,
+      "end": 390
+    },
+    {
+      "index": 73,
+      "id": 67,
+      "text": "d",
+      "role": "user",
+      "kind": "content",
+      "start": 390,
+      "end": 391
+    },
+    {
+      "index": 74,
+      "id": 641,
+      "text": " .",
+      "role": "user",
+      "kind": "content",
+      "start": 391,
+      "end": 393
+    },
+    {
+      "index": 75,
+      "id": 12513,
+      "text": "git",
+      "role": "user",
+      "kind": "content",
+      "start": 393,
+      "end": 396
+    },
+    {
+      "index": 76,
+      "id": 198,
+      "text": "\n",
+      "role": "user",
+      "kind": "content",
+      "start": 396,
+      "end": 397
+    },
+    {
+      "index": 77,
+      "id": 69,
+      "text": "f",
+      "role": "user",
+      "kind": "content",
+      "start": 397,
+      "end": 398
+    },
+    {
+      "index": 78,
+      "id": 59860,
+      "text": " README",
+      "role": "user",
+      "kind": "content",
+      "start": 398,
+      "end": 405
+    },
+    {
+      "index": 79,
+      "id": 20668,
+      "text": ".md",
+      "role": "user",
+      "kind": "content",
+      "start": 405,
+      "end": 408
+    },
+    {
+      "index": 80,
+      "id": 198,
+      "text": "\n",
+      "role": "user",
+      "kind": "content",
+      "start": 408,
+      "end": 409
+    },
+    {
+      "index": 81,
+      "id": 69,
+      "text": "f",
+      "role": "user",
+      "kind": "content",
+      "start": 409,
+      "end": 410
+    },
+    {
+      "index": 82,
+      "id": 4362,
+      "text": " py",
+      "role": "user",
+      "kind": "content",
+      "start": 410,
+      "end": 413
+    },
+    {
+      "index": 83,
+      "id": 4826,
+      "text": "project",
+      "role": "user",
+      "kind": "content",
+      "start": 413,
+      "end": 420
+    },
+    {
+      "index": 84,
+      "id": 70996,
+      "text": ".tom",
+      "role": "user",
+      "kind": "content",
+      "start": 420,
+      "end": 424
+    },
+    {
+      "index": 85,
+      "id": 75,
+      "text": "l",
+      "role": "user",
+      "kind": "content",
+      "start": 424,
+      "end": 425
+    },
+    {
+      "index": 86,
+      "id": 198,
+      "text": "\n",
+      "role": "user",
+      "kind": "content",
+      "start": 425,
+      "end": 426
+    },
+    {
+      "index": 87,
+      "id": 67,
+      "text": "d",
+      "role": "user",
+      "kind": "content",
+      "start": 426,
+      "end": 427
+    },
+    {
+      "index": 88,
+      "id": 2212,
+      "text": " src",
+      "role": "user",
+      "kind": "content",
+      "start": 427,
+      "end": 431
+    },
+    {
+      "index": 89,
+      "id": 198,
+      "text": "\n",
+      "role": "user",
+      "kind": "content",
+      "start": 431,
+      "end": 432
+    },
+    {
+      "index": 90,
+      "id": 67,
+      "text": "d",
+      "role": "user",
+      "kind": "content",
+      "start": 432,
+      "end": 433
+    },
+    {
+      "index": 91,
+      "id": 3370,
+      "text": " web",
+      "role": "user",
+      "kind": "content",
+      "start": 433,
+      "end": 437
+    },
+    {
+      "index": 92,
+      "id": 198,
+      "text": "\n",
+      "role": "user",
+      "kind": "content",
+      "start": 437,
+      "end": 438
+    },
+    {
+      "index": 93,
+      "id": 248067,
+      "text": "</tool_response>",
+      "role": "user",
+      "kind": "tool-response",
+      "start": 438,
+      "end": 454
+    },
+    {
+      "index": 94,
+      "id": 248046,
+      "text": "<|im_end|>",
+      "role": "user",
+      "kind": "boundary",
+      "start": 454,
+      "end": 464
+    },
+    {
+      "index": 95,
+      "id": 198,
+      "text": "\n",
+      "role": null,
+      "kind": "content",
+      "start": 464,
+      "end": 465
+    },
+    {
+      "index": 96,
+      "id": 248045,
+      "text": "<|im_start|>",
+      "role": null,
+      "kind": "boundary",
+      "start": 465,
+      "end": 477
+    },
+    {
+      "index": 97,
+      "id": 74455,
+      "text": "assistant",
+      "role": null,
+      "kind": "role",
+      "start": 477,
+      "end": 486
+    },
+    {
+      "index": 98,
+      "id": 198,
+      "text": "\n",
+      "role": "assistant",
+      "kind": "content",
+      "start": 486,
+      "end": 487
+    },
+    {
+      "index": 99,
+      "id": 760,
+      "text": "The",
+      "role": "assistant",
+      "kind": "content",
+      "start": 487,
+      "end": 490
+    },
+    {
+      "index": 100,
+      "id": 2313,
+      "text": " project",
+      "role": "assistant",
+      "kind": "content",
+      "start": 490,
+      "end": 498
+    },
+    {
+      "index": 101,
+      "id": 369,
+      "text": " is",
+      "role": "assistant",
+      "kind": "content",
+      "start": 498,
+      "end": 501
+    },
+    {
+      "index": 102,
+      "id": 2526,
+      "text": " small",
+      "role": "assistant",
+      "kind": "content",
+      "start": 501,
+      "end": 507
+    },
+    {
+      "index": 103,
+      "id": 3213,
+      "text": " enough",
+      "role": "assistant",
+      "kind": "content",
+      "start": 507,
+      "end": 514
+    },
+    {
+      "index": 104,
+      "id": 310,
+      "text": " to",
+      "role": "assistant",
+      "kind": "content",
+      "start": 514,
+      "end": 517
+    },
+    {
+      "index": 105,
+      "id": 8307,
+      "text": " scan",
+      "role": "assistant",
+      "kind": "content",
+      "start": 517,
+      "end": 522
+    },
+    {
+      "index": 106,
+      "id": 1472,
+      "text": " through",
+      "role": "assistant",
+      "kind": "content",
+      "start": 522,
+      "end": 530
+    },
+    {
+      "index": 107,
+      "id": 279,
+      "text": " the",
+      "role": "assistant",
+      "kind": "content",
+      "start": 530,
+      "end": 534
+    },
+    {
+      "index": 108,
+      "id": 6129,
+      "text": " package",
+      "role": "assistant",
+      "kind": "content",
+      "start": 534,
+      "end": 542
+    },
+    {
+      "index": 109,
+      "id": 10836,
+      "text": " metadata",
+      "role": "assistant",
+      "kind": "content",
+      "start": 542,
+      "end": 551
+    },
+    {
+      "index": 110,
+      "id": 11,
+      "text": ",",
+      "role": "assistant",
+      "kind": "content",
+      "start": 551,
+      "end": 552
+    },
+    {
+      "index": 111,
+      "id": 6813,
+      "text": " tests",
+      "role": "assistant",
+      "kind": "content",
+      "start": 552,
+      "end": 558
+    },
+    {
+      "index": 112,
+      "id": 11,
+      "text": ",",
+      "role": "assistant",
+      "kind": "content",
+      "start": 558,
+      "end": 559
+    },
+    {
+      "index": 113,
+      "id": 321,
+      "text": " and",
+      "role": "assistant",
+      "kind": "content",
+      "start": 559,
+      "end": 563
+    },
+    {
+      "index": 114,
+      "id": 3370,
+      "text": " web",
+      "role": "assistant",
+      "kind": "content",
+      "start": 563,
+      "end": 567
+    },
+    {
+      "index": 115,
+      "id": 4202,
+      "text": " entry",
+      "role": "assistant",
+      "kind": "content",
+      "start": 567,
+      "end": 573
+    },
+    {
+      "index": 116,
+      "id": 1406,
+      "text": " point",
+      "role": "assistant",
+      "kind": "content",
+      "start": 573,
+      "end": 579
+    },
+    {
+      "index": 117,
+      "id": 1518,
+      "text": " before",
+      "role": "assistant",
+      "kind": "content",
+      "start": 579,
+      "end": 586
+    },
+    {
+      "index": 118,
+      "id": 7594,
+      "text": " adding",
+      "role": "assistant",
+      "kind": "content",
+      "start": 586,
+      "end": 593
+    },
+    {
+      "index": 119,
+      "id": 279,
+      "text": " the",
+      "role": "assistant",
+      "kind": "content",
+      "start": 593,
+      "end": 597
+    },
+    {
+      "index": 120,
+      "id": 4416,
+      "text": " feature",
+      "role": "assistant",
+      "kind": "content",
+      "start": 597,
+      "end": 605
+    },
+    {
+      "index": 121,
+      "id": 13,
+      "text": ".",
+      "role": "assistant",
+      "kind": "content",
+      "start": 605,
+      "end": 606
+    },
+    {
+      "index": 122,
+      "id": 248046,
+      "text": "<|im_end|>",
+      "role": "assistant",
+      "kind": "boundary",
+      "start": 606,
+      "end": 616
+    },
+    {
+      "index": 123,
+      "id": 198,
+      "text": "\n",
+      "role": null,
+      "kind": "content",
+      "start": 616,
+      "end": 617
+    }
+  ],
+  "model_path": "models/qwen-3.5-2b",
+  "messages": [
+    {
+      "role": "system",
+      "start_token": 1,
+      "end_token": 16,
+      "text": "system\nYou are a helpful coding assistant. Use tools when useful.<|im_end|>"
+    },
+    {
+      "role": "user",
+      "start_token": 18,
+      "end_token": 31,
+      "text": "user\nunderstand the current project without over reading long files<|im_end|>"
+    },
+    {
+      "role": "assistant",
+      "start_token": 33,
+      "end_token": 67,
+      "text": "assistant\n<think>\nI should inspect just the top-level structure first.\n</think>\n\n<tool_call>\n{\"name\":\"list_directory\",\"arguments\":{\"path\":\".\"}}\n</tool_call><|im_end|>"
+    },
+    {
+      "role": "user",
+      "start_token": 69,
+      "end_token": 95,
+      "text": "user\n<tool_response>\nd .git\nf README.md\nf pyproject.toml\nd src\nd web\n</tool_response><|im_end|>"
+    },
+    {
+      "role": "assistant",
+      "start_token": 97,
+      "end_token": 123,
+      "text": "assistant\nThe project is small enough to scan through the package metadata, tests, and web entry point before adding the feature.<|im_end|>"
+    }
+  ],
+  "importances": [],
+  "metadata": {},
+  "format": "token-importance-trace",
+  "version": 1,
+  "token_ids": [
+    248045,
+    8678,
+    198,
+    2523,
+    513,
+    264,
+    10631,
+    10505,
+    17313,
+    13,
+    5272,
+    7141,
+    948,
+    5222,
+    13,
+    248046,
+    198,
+    248045,
+    846,
+    198,
+    7744,
+    2598,
+    279,
+    1428,
+    2313,
+    1973,
+    888,
+    5122,
+    1248,
+    3425,
+    248046,
+    198,
+    248045,
+    74455,
+    198,
+    248068,
+    198,
+    40,
+    1220,
+    23331,
+    1066,
+    279,
+    1844,
+    11258,
+    5759,
+    1118,
+    13,
+    198,
+    248069,
+    271,
+    248058,
+    198,
+    4754,
+    591,
+    3147,
+    1551,
+    14416,
+    2129,
+    15889,
+    21624,
+    2267,
+    3147,
+    1149,
+    3307,
+    198,
+    248059,
+    248046,
+    198,
+    248045,
+    846,
+    198,
+    248066,
+    198,
+    67,
+    641,
+    12513,
+    198,
+    69,
+    59860,
+    20668,
+    198,
+    69,
+    4362,
+    4826,
+    70996,
+    75,
+    198,
+    67,
+    2212,
+    198,
+    67,
+    3370,
+    198,
+    248067,
+    248046,
+    198,
+    248045,
+    74455,
+    198,
+    760,
+    2313,
+    369,
+    2526,
+    3213,
+    310,
+    8307,
+    1472,
+    279,
+    6129,
+    10836,
+    11,
+    6813,
+    11,
+    321,
+    3370,
+    4202,
+    1406,
+    1518,
+    7594,
+    279,
+    4416,
+    13,
+    248046,
+    198
+  ],
+  "text": "<|im_start|>system\nYou are a helpful coding assistant. Use tools when useful.<|im_end|>\n<|im_start|>user\nunderstand the current project without over reading long files<|im_end|>\n<|im_start|>assistant\n<think>\nI should inspect just the top-level structure first.\n</think>\n\n<tool_call>\n{\"name\":\"list_directory\",\"arguments\":{\"path\":\".\"}}\n</tool_call><|im_end|>\n<|im_start|>user\n<tool_response>\nd .git\nf README.md\nf pyproject.toml\nd src\nd web\n</tool_response><|im_end|>\n<|im_start|>assistant\nThe project is small enough to scan through the package metadata, tests, and web entry point before adding the feature.<|im_end|>\n"
+}
