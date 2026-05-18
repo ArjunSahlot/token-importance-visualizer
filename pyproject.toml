@@ -1,0 +1,19 @@
+[project]
+name = "token-importance-visualizer"
+version = "0.1.0"
+description = "Visualize token importance"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "torch>=2.12.0",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu130" }
+torchvision = { index = "pytorch-cu130" }
+torchaudio = { index = "pytorch-cu130" }
